@@ -40,11 +40,13 @@ ALL_CFLAGS = $(WARN_CFLAGS) $(CPPFLAGS) $(CFLAGS)
 CORE_SRCS   = src/keycodes.c src/globe_sm.c src/globe_config.c
 CORE_HDRS   = src/keycodes.h src/globe_sm.h src/globe_config.h
 DAEMON_SRCS = $(CORE_SRCS) src/main_linux.c
+WIN_SRCS    = $(CORE_SRCS) src/main_win.c
+WIN_CC     ?= aarch64-w64-mingw32-gcc
 PY_MODULES  = __init__ ini mru backends session ctl
 
 UNAME_S := $(shell uname -s)
 
-.PHONY: all daemon test test-c test-py install dist clean
+.PHONY: all daemon windows test test-c test-py install dist clean
 
 ifeq ($(UNAME_S),Linux)
 all: daemon
@@ -59,6 +61,11 @@ build:
 
 build/globetrotd: $(DAEMON_SRCS) $(CORE_HDRS) | build
 	$(CC) $(ALL_CFLAGS) $(LDFLAGS) -o $@ $(DAEMON_SRCS)
+
+windows: build/globetrot.exe
+
+build/globetrot.exe: $(WIN_SRCS) $(CORE_HDRS) | build
+	$(WIN_CC) -std=c11 -Wall -Wextra -O2 -o $@ $(WIN_SRCS) -luser32 -lhid -ladvapi32
 
 # Tests always build with sanitizers and without distro hardening flags that
 # conflict with them (e.g. _FORTIFY_SOURCE with ASan).

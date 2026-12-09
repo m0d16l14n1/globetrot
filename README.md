@@ -103,6 +103,27 @@ sudo systemctl enable globetrotd
 systemctl --user enable --now globetrot-session
 ```
 
+### Windows (ARM64)
+
+`src/main_win.c` ports the same deterministic state machine (`globe_sm.c`) to Windows using Win32
+Raw Input (`RIDEV_INPUTSINK`) for Apple Vendor HID reports (`0x00FF`/`0x0003` and Apple MTP
+keyboard Report ID `0x01`).
+
+Build with LLVM-MinGW (`aarch64-w64-mingw32-gcc`):
+
+```sh
+make windows                            # produces build/globetrot.exe
+```
+
+Run on Windows:
+
+```powershell
+.\globetrot.exe --install-startup       # register HKCU\...\Run for auto-start
+.\globetrot.exe --verbose               # foreground debug log
+.\globetrot.exe --method wm             # use WM_INPUTLANGCHANGEREQUEST instead of Win+Space
+.\globetrot.exe --uninstall-startup     # remove auto-start entry
+```
+
 ## Usage
 
 ```sh
