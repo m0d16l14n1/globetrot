@@ -1,6 +1,6 @@
 # globetrot
 
-The Globe key on Linux, the way it works on a Mac.
+The Globe key on Linux and Windows, the way it works on a Mac.
 
 On Apple keyboards the bottom-left key (fn, with a globe on recent models) switches the input
 language when you tap it, and works as Fn when you hold it with other keys. globetrot does the same
@@ -105,24 +105,38 @@ systemctl --user enable --now globetrot-session
 
 ### Windows (ARM64)
 
-`src/main_win.c` ports the same deterministic state machine (`globe_sm.c`) to Windows using Win32
-Raw Input (`RIDEV_INPUTSINK`) for Apple Vendor HID reports (`0x00FF`/`0x0003` and Apple MTP
-keyboard Report ID `0x01`).
+For Windows 11 on Apple silicon Macs with the [Glass](https://github.com/aurora-silicon/Glass) drivers, whose
+keyboard driver reports the Globe key. Tap and hold are decided by the same code as on Linux.
 
-Build with LLVM-MinGW (`aarch64-w64-mingw32-gcc`):
+There is no download yet. Build it on Linux or macOS with [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw):
 
 ```sh
-make windows                            # produces build/globetrot.exe
+make windows                            # build/globetrot.exe
 ```
 
-Run on Windows:
+Copy `globetrot.exe` to a folder where it can stay, for example `C:\Program Files\globetrot`, and run there:
 
 ```powershell
-.\globetrot.exe --install-startup       # register HKCU\...\Run for auto-start
-.\globetrot.exe --verbose               # foreground debug log
-.\globetrot.exe --method wm             # use WM_INPUTLANGCHANGEREQUEST instead of Win+Space
-.\globetrot.exe --uninstall-startup     # remove auto-start entry
+.\globetrot.exe --install-startup       # start with Windows, from the next login on
+.\globetrot.exe                         # start it now
 ```
+
+It never opens a terminal window. An icon next to the clock (behind the small arrow at first; drag it out to
+always see it) switches it on and off, and its menu can hide the icon. Without the icon it works the same.
+
+| Option | |
+|---|---|
+| `--no-tray`, `--tray` | hide or show the icon, now and from now on |
+| `--timeout 300` | the longest press that counts as a tap, in ms (default 400) |
+| `--method wm` | ask the program in front to switch, instead of pressing Win+Space |
+| `--config FILE` | a settings file (default `%APPDATA%\globetrot.conf`, if there is one), see below |
+| `--quit` | stop the running one |
+| `--uninstall-startup` | no longer start with Windows |
+| `--verbose` | show Globe key events in the terminal it was started from |
+
+The settings file is the one from Linux. In Windows it decides what a tap and a double tap do (`layout`, `emoji`,
+`command` or `disabled`) and how long a tap may take. Sending a key (`key`) and shortcuts of your own (`[bindings]`)
+work on Linux only.
 
 ## Usage
 
@@ -166,7 +180,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Status
 
-Version 0.4.0. In use on an Apple silicon MacBook with Arch Linux ARM and KDE Plasma.
+Version 0.5.0. In use on an Apple silicon MacBook with Arch Linux ARM and KDE Plasma, and there in Windows 11 as well.
 
 - **Covered by the test suite and container runs:** packaging builds, install and removal on Arch
   Linux ARM, Fedora and Debian; the Nix build; and an end-to-end test of the daemon against a uinput
