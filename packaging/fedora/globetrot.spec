@@ -1,5 +1,5 @@
 Name:           globetrot
-Version:        0.4.0
+Version:        0.5.0
 Release:        1%{?dist}
 Summary:        Globe/Fn key for Linux: tap to switch keyboard layout
 License:        MIT
@@ -64,5 +64,8 @@ make test
 %{_datadir}/libinput/60-globetrot.quirks
 
 %changelog
+* Mon Dec 28 2026 Nick <nekreshen@yandex.ru> - 0.5.0-1
+- Windows: no terminal window, an icon next to the clock.
+
 * Wed Nov 25 2026 Nick <nekreshen@yandex.ru> - 0.4.0-1
 - First standalone release

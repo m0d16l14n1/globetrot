@@ -1,6 +1,6 @@
 # Maintainer: Nick <nekreshen@yandex.ru>
 pkgname=globetrot
-pkgver=0.4.0
+pkgver=0.5.0
 pkgrel=1
 pkgdesc='Globe/Fn key for Linux: tap to switch keyboard layout, hold for the Fn layer and shortcuts'
 arch=('aarch64' 'x86_64')

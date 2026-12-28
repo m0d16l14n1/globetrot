@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: MIT */
+#include <windows.h>
+#include "resource.h"
+#include "win_version.h"
+
+IDI_APP       ICON "app.ico"
+IDI_WHITE     ICON "white.ico"
+IDI_BLACK     ICON "black.ico"
+IDI_WHITE_OFF ICON "white-off.ico"
+IDI_BLACK_OFF ICON "black-off.ico"
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "globetrot.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION GT_VERSION_COMMAS,0
+PRODUCTVERSION GT_VERSION_COMMAS,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "globetrot"
+            VALUE "FileVersion", GT_VERSION
+            VALUE "InternalName", "globetrot"
+            VALUE "LegalCopyright", "MIT license"
+            VALUE "OriginalFilename", "globetrot.exe"
+            VALUE "ProductName", "globetrot"
+            VALUE "ProductVersion", GT_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

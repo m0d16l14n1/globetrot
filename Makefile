@@ -40,11 +40,19 @@ ALL_CFLAGS = $(WARN_CFLAGS) $(CPPFLAGS) $(CFLAGS)
 CORE_SRCS   = src/keycodes.c src/globe_sm.c src/globe_config.c
 CORE_HDRS   = src/keycodes.h src/globe_sm.h src/globe_config.h
 DAEMON_SRCS = $(CORE_SRCS) src/main_linux.c
+WIN_SRCS    = $(CORE_SRCS) src/main_win.c
+WIN_CC     ?= aarch64-w64-mingw32-gcc
+WIN_RC     ?= $(WIN_CC:gcc=windres)
+WIN_FILES   = $(wildcard win/*.ico win/*.manifest) win/globetrot.rc win/resource.h
+WIN_CFLAGS  = -std=c11 -Wall -Wextra -O2 -D_WIN32_WINNT=0x0A00 -Ibuild
+ifeq ($(WERROR),1)
+WIN_CFLAGS += -Werror
+endif
 PY_MODULES  = __init__ ini mru backends session ctl
 
 UNAME_S := $(shell uname -s)
 
-.PHONY: all daemon test test-c test-py install dist clean
+.PHONY: all daemon windows windows-test test test-c test-py install dist clean
 
 ifeq ($(UNAME_S),Linux)
 all: daemon
@@ -59,6 +67,26 @@ build:
 
 build/globetrotd: $(DAEMON_SRCS) $(CORE_HDRS) | build
 	$(CC) $(ALL_CFLAGS) $(LDFLAGS) -o $@ $(DAEMON_SRCS)
+
+windows: build/globetrot.exe
+
+build/win_version.h: python/globetrot/__init__.py | build
+	sed -n 's/^__version__ = "\([0-9]*\)\.\([0-9]*\)\.\([0-9]*\)"$$/#define GT_VERSION "\1.\2.\3"\n#define GT_VERSION_COMMAS \1,\2,\3/p' $< > $@
+	test -s $@
+
+build/globetrot.res: $(WIN_FILES) build/win_version.h
+	$(WIN_RC) -Iwin -Ibuild -O coff -o $@ win/globetrot.rc
+
+# -mwindows: a windowed program, so Windows never opens a terminal for it.
+build/globetrot.exe: $(WIN_SRCS) $(CORE_HDRS) build/globetrot.res
+	$(WIN_CC) $(WIN_CFLAGS) -static -mwindows -s -o $@ $(WIN_SRCS) build/globetrot.res \
+		-lshell32 -luser32 -lhid -ladvapi32
+
+# Run it in Windows (or Wine): globetrot-test.exe globetrot.exe
+windows-test: build/globetrot-test.exe
+
+build/globetrot-test.exe: tests/test_windows.c win/resource.h build/win_version.h
+	$(WIN_CC) $(WIN_CFLAGS) -static -s -o $@ tests/test_windows.c -luser32 -ladvapi32
 
 # Tests always build with sanitizers and without distro hardening flags that
 # conflict with them (e.g. _FORTIFY_SOURCE with ASan).
@@ -102,7 +130,7 @@ install: daemon
 	install -Dm644 LICENSE "$(DESTDIR)$(LICENSEDIR)/LICENSE"
 
 VERSION := $(shell sed -n 's/^__version__ = "\(.*\)"/\1/p' python/globetrot/__init__.py)
-DIST_FILES = LICENSE Makefile README.md install.sh flake.nix bin config debian docs libinput modules-load nix packaging python src systemd tests xkb
+DIST_FILES = LICENSE Makefile README.md install.sh flake.nix bin config debian docs libinput modules-load nix packaging python src systemd tests win xkb
 
 # Release tarball for packaging (no build output, caches or macOS metadata).
 dist:
